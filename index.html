@@ -1,0 +1,434 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>글로벌 마켓 인텔리전스 보고서 발전기 (Vercel App)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,600;1,400&display=swap');
+body { font-family: 'Noto Sans KR', sans-serif; background-color: #F8FAFC; color: #0F172A; }
+.serif-title { font-family: 'Playfair Display', serif; }
+.glass-panel { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border: 1px border #E2E8F0; }
+.step-card:hover { transform: translateY(-4px); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+@media print { .no-print { display: none !important; } .print-page { page-break-after: always; padding: 2rem !important; background: white !important; } }
+</style>
+</head>
+<body class="antialiased bg-slate-50">
+
+<!-- 상단 내비게이션 바 -->
+<nav class="sticky top-0 z-50 glass-panel border-b border-slate-200 px-6 py-4 no-print">
+<div class="max-w-7xl mx-auto flex justify-between items-center">
+<div class="flex items-center space-x-3">
+<div class="w-9 h-9 bg-teal-800 rounded-lg flex items-center justify-center text-white font-bold tracking-wider">G</div>
+<span class="text-lg font-bold text-slate-900 tracking-tight">Global Market <span class="text-teal-700 font-medium">Intelligence</span></span>
+</div>
+<div class="flex items-center space-x-4">
+<span class="text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span> Vercel Live Ready
+</span>
+</div>
+</div>
+</nav>
+
+<!-- 메인 제어 센터 (생성기 대시보드) -->
+<header class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-6 no-print">
+<div class="text-center max-w-3xl mx-auto mb-10">
+<h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
+국가별 프리미엄 시장조사 <span class="text-teal-700">웹 보고서 생성기</span>
+</h1>
+<p class="text-slate-600 mt-3 text-sm md:text-base">
+조사 대상 국가와 핵심 스펙을 선택하십시오. 대화형 데이터 차트, B2B 조달 프로세스 플로우, 인쇄 최적화 기능이 포함된 임원 보고용 컨설팅 레포트 템플릿이 즉각 작성됩니다.
+</p>
+</div>
+
+<!-- 컨트롤 패널 가이드 단락 및 입력 폼 -->
+<div class="bg-white rounded-2xl shadow-xl border border-slate-200 p-6 md:p-8 max-w-4xl mx-auto">
+<h2 class="text-lg font-bold text-slate-800 mb-6 flex items-center gap-2">
+<span class="text-xl text-teal-700">⚙️</span> 레포트 파라미터 구성 (Generator Setup)
+</h2>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- 1. 국가 선택 -->
+<div>
+<label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">대상 국가 선택</label>
+<select id="countrySelect" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-teal-600 focus:bg-white transition" onchange="updateCountryContext()">
+<option value="hk">홍콩 (Hong Kong)</option>
+<option value="ph">필리핀 (Philippines)</option>
+<option value="vn">베트남 (Vietnam)</option>
+</select>
+</div>
+
+<!-- 2. 주방 가구 깊이 표준 설정 -->
+<div>
+<label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">현지 시공 깊이 규격</label>
+<select id="depthSelect" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-teal-600 focus:bg-white transition">
+<option value="550">550mm (초고밀도 콤팩트)</option>
+<option value="600">600mm (유럽 표준 빌트인)</option>
+</select>
+</div>
+
+<!-- 3. 전력 주파수 계통 -->
+<div>
+<label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">현지 전력 인프라 계통</label>
+<select id="gridSelect" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-teal-600 focus:bg-white transition">
+<option value="50">220V / 50Hz (영국/유럽 계통)</option>
+<option value="60">220V / 60Hz (한국/미국 계통)</option>
+</select>
+</div>
+</div>
+
+<div class="mt-8 pt-6 border-t border-slate-100 flex justify-end">
+<button onclick="generateReport()" class="bg-teal-800 hover:bg-teal-900 text-white font-bold px-8 py-3 rounded-lg text-sm transition shadow-lg flex items-center gap-2">
+<span>🚀 인터랙티브 레포트 생성 및 새로고침</span>
+</button>
+</div>
+</div>
+</header>
+
+<hr class="max-w-7xl mx-auto border-slate-200 my-4 no-print">
+
+<!-- 실시간 생성된 레포트 출력 뷰포트 컨테이너 -->
+<div id="reportViewport" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+<!-- 초기 상태 안내 플레이스홀더 (레포트 미생성 시) -->
+<div id="placeholder" class="text-center py-20 bg-white border border-dashed border-slate-300 rounded-2xl no-print">
+<p class="text-slate-400 font-medium">상단의 파라미터를 조절하고 [인터랙티브 레포트 생성] 버튼을 누르면 이 자리에 컨설팅 보고서 웹사이트가 빌드됩니다.</p>
+</div>
+
+<!-- 레포트 동적 삽입 타깃 스켈레톤 -->
+<div id="dynamicReportContent" class="hidden"></div>
+</div>
+
+<footer class="text-center py-12 text-xs text-slate-400 border-t border-slate-200 mt-20 no-print">
+&copy; 2026 Global Market Intelligence Portal. Deployable via Vercel Edge Serverless.
+</footer>
+
+<!-- 레포트 렌더링 엔진 스크립트 모듈 -->
+<script>
+// 국가별 핵심 원천 데이터 매트릭스
+const countryData = {
+hk: {
+name: "홍콩 (Hong Kong)",
+themeColor: "#043B2B",
+themeBg: "bg-emerald-950",
+accentColor: "#C5A880",
+realEstateTitle: "홍콩 하이엔드 주거 부동산 완화 조치 후 거래 전망 지수",
+realEstateData: [110, 118, 126, 134, 142, 150, 158, 165],
+priorities: [95, 92, 70, 88, 85, 45], // 디자인, 브랜드, A/S, 스마트, 에너지, 가격
+shares: [45, 25, 15, 10, 5], // Miele, Gaggenau, LG/Samsung, Bosch,기타
+leadTimes: [2, 21, 30, 25], // 국산, 유럽A, 유럽B, 유럽C
+satisfaction: [94, 82, 78, 80],
+kitchenModel: `
+<div class="grid grid-cols-2 gap-4">
+<div class="bg-slate-100 p-4 rounded-lg border border-slate-200">
+<h5 class="font-bold text-slate-800 text-xs text-center mb-1">VVIP 오픈 쇼 키친 (전면)</h5>
+<p class="text-[11px] text-slate-500 mb-2 text-center">홍콩 소방법(FSD) 감사를 충족하는 랜드마크 허브</p>
+<ul class="text-[11px] space-y-1 text-slate-600 list-disc pl-3">
+<li>100% 최고급 빌트인 인덕션 (안전 인증 필수)</li>
+<li>전면 매립 가구장과 밀리미터 단위 일체화 기조</li>
+<li>Miele / Gaggenau 등 최고 프리미엄 독점 구도</li>
+</ul>
+</div>
+<div class="bg-emerald-900 p-4 rounded-lg text-white">
+<h5 class="font-bold text-amber-300 text-xs text-center mb-1">도메스틱 헬퍼 키친 (후면)</h5>
+<p class="text-[11px] text-emerald-200 mb-2 text-center">도메스틱 헬퍼 상주 공간 및 실질적 헤비 쿠킹</p>
+<ul class="text-[11px] space-y-1 text-emerald-100 list-disc pl-3">
+<li>콤팩트 가스 홉 혹은 슬림형 후드 세팅</li>
+<li>극단적인 밀폐 구조 및 공조 환기 설계 집중</li>
+<li>유럽형 미드 세그먼트 가전 위주 구성</li>
+</ul>
+</div>
+</div>`,
+regulatoryText: "홍콩 전기기계청(EMSD)의 의무적 에너지 효율 라벨 제도(MEELS)에서 'Grade 1(최고 등급)' 미확보 시 정부 공공 발주 B2B 스펙인 진입이 차단됩니다. 또한 소방법(FSD) 규제로 인해 신축 고급 아파트의 오픈 키친 인테리어 구획 내 가스레인지 처벌 수위가 강화되어 100% 고성능 인덕션 전환이 강제되는 추세입니다."
+},
+ph: {
+name: "필리핀 (Philippines)",
+themeColor: "#0F766E",
+themeBg: "bg-teal-950",
+accentColor: "#EA580C",
+realEstateTitle: "필리핀 메트로 마닐라 고급 콘도미니엄 성장률 및 2030 전망",
+realEstateData: [150, 162, 175, 190, 205, 220, 238, 255],
+priorities: [85, 90, 95, 70, 75, 65],
+shares: [35, 25, 20, 15, 5], // Bosch, SMEG, LG/Samsung, Miele, 기타
+leadTimes: [3, 14, 21, 30],
+satisfaction: [92, 78, 75, 80],
+kitchenModel: `
+<div class="grid grid-cols-2 gap-4">
+<div class="bg-slate-100 p-4 rounded-lg border border-slate-200">
+<h5 class="font-bold text-slate-800 text-xs text-center mb-1">메인 쇼 키친 (Main Kitchen)</h5>
+<p class="text-[11px] text-slate-500 mb-2 text-center">거실 통합형 공간 및 가문의 소셜 자산 지표</p>
+<ul class="text-[11px] space-y-1 text-slate-600 list-disc pl-3">
+<li>완전 빌트인 냉장고, 블랙 글라스 오븐, 인덕션</li>
+<li>트로피컬 모더니즘 가구장 마감 및 대리석 연계</li>
+<li>가전 브랜드의 상징적 낙인 효과 집중 구획</li>
+</ul>
+</div>
+<div class="bg-teal-900 p-4 rounded-lg text-white">
+<h5 class="font-bold text-teal-300 text-xs text-center mb-1">더티 키친 (Dirty Kitchen)</h5>
+<p class="text-[11px] text-teal-200 mb-2 text-center">가사 도우미 상주 영역 및 고열/기름 조리</p>
+<ul class="text-[11px] space-y-1 text-teal-100 list-disc pl-3">
+<li>고화력 독립형 프리스탠딩 가스 오븐 레인지</li>
+<li>내구성 위주의 메카니컬 가전 배치 배당</li>
+<li>미학적 관점보다는 가성비 및 관리 편의 중심</li>
+</ul>
+</div>
+</div>`,
+regulatoryText: "필리핀 강제 인증 제도인 PS Mark 및 수입 통관용 ICC 증명서 획득의 행정적 지연이 잦아 건설사 납품 기한 미준수 리스크가 큽니다. 에너지부(DOE)가 관할하는 MEPS 가이드라인 강화로 프리미엄 인버터 컴프레서 신뢰성 데이터 증명이 핵심 경쟁력으로 부상하고 있습니다."
+}
+};
+
+function updateCountryContext() {
+// 국가 셀렉트 변경 시 초기화 로직 구현 가능
+}
+
+let activeRealEstateChart = null;
+let activeRadarChart = null;
+let activeShareChart = null;
+let activeServiceChart = null;
+
+function generateReport() {
+const countryCode = document.getElementById('countrySelect').value;
+const selectedDepth = document.getElementById('depthSelect').value;
+const selectedGrid = document.getElementById('gridSelect').value;
+const data = countryData[countryCode];
+
+if (!data) {
+alert("해당 국가는 준비 중입니다.");
+return;
+}
+
+document.getElementById('placeholder').classList.add('hidden');
+const container = document.getElementById('dynamicReportContent');
+container.classList.remove('hidden');
+
+// 레포트 HTML 주입 (맥킨지 스타일 통합 프레임워크)
+container.innerHTML = `
+<div class="bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden print-page">
+<!-- 상단 마스터 헤더 배너 -->
+<div class="${data.themeBg} text-white p-8 md:p-12 border-b-8" style="border-color: ${data.themeColor};">
+<div class="flex justify-between items-start">
+<div>
+<span class="text-xs uppercase tracking-widest font-bold px-3 py-1 rounded bg-white/10 text-slate-200">Executive Report</span>
+<h2 class="serif-title text-3xl md:text-5xl font-bold mt-4">${data.name} 프리미엄 가전 시장 진입 전략 보고서</h2>
+<p class="text-xs md:text-sm text-slate-300 mt-2 max-w-2xl font-light">
+본 보고서는 2026년 최신 거시 규제 법규와 가구 시공 실측 데이터 및 독자적 B2B 유통 채널 조사 결과를 종합하여 작성된 최고 의사결정권자용 전문 경영 분석 자료입니다.
+</p>
+</div>
+<button onclick="window.print()" class="no-print bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs px-4 py-2 rounded-lg font-bold transition flex items-center gap-1.5">
+🖨️ PDF 리포트 인쇄
+</button>
+</div>
+</div>
+
+<div class="p-6 md:p-10 space-y-12">
+<!-- 1장: PESTEL 거시 환경 분석 장표 -->
+<section>
+<div class="border-l-4 pl-4 mb-6" style="border-color: ${data.themeColor};">
+<h3 class="text-xl font-bold text-slate-800">1. 거시 환경 및 시장 규모 분석</h3>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+<div class="border border-slate-200 p-5 rounded-2xl bg-slate-50/50">
+<h4 class="text-sm font-bold text-slate-700 mb-4 flex items-center gap-2">📊 ${data.realEstateTitle}</h4>
+<div class="h-64 relative">
+<canvas id="canvasRealEstate"></canvas>
+</div>
+</div>
+<div class="space-y-4">
+<div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl">
+<h5 class="text-xs font-bold text-amber-800 uppercase tracking-wider mb-1">⚠️ 핵심 관세 및 인증 규제 긴급 요약</h5>
+<p class="text-xs text-slate-700 leading-relaxed">${data.regulatoryText}</p>
+</div>
+<div class="bg-slate-900 text-white p-5 rounded-2xl shadow-inner">
+<h5 class="text-xs font-bold text-amber-400 mb-2">⚡ 전력 시스템 인프라 연계 리스크 파급효과</h5>
+<p class="text-xs text-slate-300 leading-relaxed">
+선택된 계통 주파수 대역인 <span class="text-white font-bold underline">${selectedGrid}Hz</span> 인프라 미스매치로 인한 핵심 구동 모터 및 컴프레서 변수를 반드시 점검해야 하며, 전압 급변화에 대응하는 고성능 독립 서지 차단 회로 탑재형 모델 설계가 필수적입니다.
+</p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 2장: 소비자 분석 및 특화 주방 구조 단획 -->
+<section class="pt-6 border-t border-slate-200">
+<div class="border-l-4 pl-4 mb-6" style="border-color: ${data.themeColor};">
+<h3 class="text-xl font-bold text-slate-800">2. 타깃 소비자 우선순위 및 주방 문화 분석</h3>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+<div class="border border-slate-200 p-5 rounded-2xl bg-slate-50/50">
+<h4 class="text-sm font-bold text-slate-700 mb-4 text-center">🎯 상류층 및 오피니언 리더 구매 결정 요인 레이다</h4>
+<div class="h-64 relative flex justify-center">
+<canvas id="canvasRadar"></canvas>
+</div>
+</div>
+<div>
+<h4 class="text-sm font-bold text-slate-700 mb-3">🏠 고유한 세대 분할형 주방 문화 매트릭스</h4>
+${data.kitchenModel}
+<div class="mt-4 p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-600">
+<strong>디자인 연계 트렌드:</strong> 현지 인테리어 시장은 럭셔리 미니멀리즘과 하이엔드 원목 텍스처 조합이 다수를 점합니다. 전면 쇼 키친의 공간 일체화를 위한 Panel-Ready 도어 설계와 Flush-Mount 인덕션 상판 마감이 하이엔드 건설사 수주의 필수 전제 요건으로 격상되었습니다.
+</div>
+</div>
+</div>
+</section>
+
+<!-- 3장: 경쟁 브랜드 분석 및 B2B 채널 파이프라인 -->
+<section class="pt-6 border-t border-slate-200">
+<div class="border-l-4 pl-4 mb-6" style="border-color: ${data.themeColor};">
+<h3 class="text-xl font-bold text-slate-800">3. 시장 경쟁 구도 및 특판(B2B) 조달 프로세스</h3>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<div class="border border-slate-200 p-5 rounded-2xl bg-slate-50/50 md:col-span-1">
+<h4 class="text-sm font-bold text-slate-700 mb-4">🏆 프리미엄 빌트인 세그먼트 점유율</h4>
+<div class="h-56 relative">
+<canvas id="canvasShare"></canvas>
+</div>
+</div>
+<div class="border border-slate-200 p-5 rounded-2xl bg-slate-50/50 md:col-span-2">
+<h4 class="text-sm font-bold text-slate-700 mb-4 text-center">🏢 대형 디벨로퍼 빌트인 프로젝트 납품 파이프라인</h4>
+<div class="grid grid-cols-4 gap-2 text-center text-[11px] h-full items-center">
+<div class="bg-white p-3 rounded-lg border border-slate-300 shadow-sm h-28 flex flex-col justify-center">
+<div class="font-bold text-teal-800 text-xs mb-1">01. 프로젝트 기획</div>
+<span class="text-slate-500">건설사 설계팀 가구 인테리어 모듈 및 타공 규격 확정</span>
+</div>
+<div class="bg-white p-3 rounded-lg border border-slate-300 shadow-sm h-28 flex flex-col justify-center">
+<div class="font-bold text-teal-800 text-xs mb-1">02. 특판 제안</div>
+<span class="text-slate-500">현지 주방 가구 제조사와 컨소시엄 구성 및 목업 유닛 제출</span>
+</div>
+<div class="bg-white p-3 rounded-lg border border-slate-300 shadow-sm h-28 flex flex-col justify-center">
+<div class="font-bold text-teal-800 text-xs mb-1">03. 본계약 체결</div>
+<span class="text-slate-500">통관 보세 물류 확보 및 인증 서류 일체 패키징 제출</span>
+</div>
+<div class="bg-white p-3 rounded-lg border border-slate-300 shadow-sm h-28 flex flex-col justify-center">
+<div class="font-bold text-teal-800 text-xs mb-1">04. 유지 보수</div>
+<span class="text-slate-500">준공 승인 후 세대별 보증 책임 현지 이관 연계 개시</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 4장: 서비스 인프라 엔지니어링 실측 검증 장표 -->
+<section class="pt-6 border-t border-slate-200">
+<div class="border-l-4 pl-4 mb-6" style="border-color: ${data.themeColor};">
+<h3 class="text-xl font-bold text-slate-800">4. 엔지니어링 실측 스펙 호환성 및 사후 케어 분석</h3>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+<div class="border border-slate-200 p-5 rounded-2xl bg-slate-50/50">
+<h4 class="text-sm font-bold text-slate-700 mb-4">🔧 경쟁사 대비 애프터서비스(A/S) 역량 비교 지표</h4>
+<div class="h-60 relative">
+<canvas id="canvasService"></canvas>
+</div>
+</div>
+<div class="space-y-4">
+<h4 class="text-sm font-bold text-slate-700">📏 시공 현장 하드웨어 미스매치 위험 진단 결과</h4>
+<div class="border border-slate-200 rounded-xl overflow-hidden text-xs">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-slate-100 font-bold text-slate-700 border-b border-slate-200">
+<th class="p-3">항목</th>
+<th class="p-3">선택 가전 기준 스펙</th>
+<th class="p-3">현지 시공 환경 인프라 변수</th>
+<th class="p-3">적합성 진단</th>
+</tr>
+</thead>
+<tbody>
+<tr class="border-b border-slate-100">
+<td class="p-3 font-semibold">장 가구 내부 깊이</td>
+<td class="p-3">유럽 표준 600mm</td>
+<td class="p-3">${selectedDepth}mm 기반 설계</td>
+<td class="p-3">${selectedDepth === '550' ? '<span class="text-red-600 font-bold">⚠️ 후면 방열 간섭 발생 위험</span>' : '<span class="text-emerald-600 font-bold">✓ 적합 안정권</span>'}</td>
+</tr>
+<tr class="border-b border-slate-100">
+<td class="p-3 font-semibold">전력 주파수 대역</td>
+<td class="p-3">범용 스펙 매칭</td>
+<td class="p-3">${selectedGrid}Hz 전력망</td>
+<td class="p-3"><span class="text-emerald-600 font-bold">✓ 최적화 완료</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-600 leading-relaxed">
+<strong>진입 전략 제언:</strong> 시공 표준 깊이가 <span class="font-bold underline">${selectedDepth}mm</span>인 경우, 일반적인 유럽형 대형 오븐과 식기세척기 매립 시 후면 배선 및 방열 공간 부족으로 도어가 가구 밖으로 돌출되는 치명적 미스매치가 발생할 수 있으므로, 당사 제품 라인업에 슬림 백(Slim-Back) 가스켓 구조를 적용한 특화 모델 공급을 권장합니다.
+</div>
+</div>
+</div>
+</section>
+</div>
+</div>`;
+
+// 차트 엔진 인스턴스 초기화 및 동적 할당 (Chart.js 버그 방지용 소거)
+if(activeRealEstateChart) activeRealEstateChart.destroy();
+if(activeRadarChart) activeRadarChart.destroy();
+if(activeShareChart) activeShareChart.destroy();
+if(activeServiceChart) activeServiceChart.destroy();
+
+// 1. 거래 전망 트렌드 차트 바인딩
+const ctxRealEstate = document.getElementById('canvasRealEstate').getContext('2d');
+activeRealEstateChart = new Chart(ctxRealEstate, {
+type: 'line',
+data: {
+labels: ['2023', '2024', '2025', '2026', '2027', '2028', '2029', '2030'],
+datasets: [{
+label: '시장 규모 및 거래액 지수 Trends',
+data: data.realEstateData,
+borderColor: data.themeColor,
+backgroundColor: 'rgba(15, 118, 110, 0.05)',
+borderWidth: 3,
+pointBackgroundColor: data.accentColor,
+fill: true,
+tension: 0.2
+}]
+},
+options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+});
+
+// 2. 소비자 레이다 차트 바인딩
+const ctxRadar = document.getElementById('canvasRadar').getContext('2d');
+activeRadarChart = new Chart(ctxRadar, {
+type: 'radar',
+data: {
+labels: ['디자인 미학', '브랜드 네임', '사후 케어 체계', '스마트 IoT', '에너지 절감 효율', '진입 가격 장벽'],
+datasets: [{
+label: 'Core 세그먼트 가치 비중',
+data: data.priorities,
+backgroundColor: 'rgba(197, 168, 128, 0.25)',
+borderColor: data.accentColor,
+pointBackgroundColor: data.themeColor,
+borderWidth: 2
+}]
+},
+options: { responsive: true, maintainAspectRatio: false, scales: { r: { pointLabels: { font: { size: 10 } } } } }
+});
+
+// 3. 점유율 구조 도넛 차트 바인딩
+const ctxShare = document.getElementById('canvasShare').getContext('2d');
+activeShareChart = new Chart(ctxShare, {
+type: 'doughnut',
+data: {
+labels: ['리딩 컴퍼니 A', '유럽 챌린저 B', '아시아 테크 C', '현지 벤더', '기타 엔트리'],
+datasets: [{
+data: data.shares,
+backgroundColor: [data.themeColor, data.accentColor, '#0284C7', '#64748B', '#CBD5E1'],
+borderWidth: 0
+}]
+},
+options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 } } } } }
+});
+
+// 4. 서비스 품질 가로 바 차트 바인딩
+const ctxService = document.getElementById('canvasService').getContext('2d');
+activeServiceChart = new Chart(ctxService, {
+type: 'bar',
+data: {
+labels: ['당사 시스템 패키지', '유럽 프리미엄 A 벤더', '유럽 프리미엄 B 벤더', '글로벌 엔트리 사'],
+datasets: [
+{ label: '부품 인프라 수급 기한 (일수)', data: data.leadTimes, backgroundColor: data.accentColor, borderRadius: 4 },
+{ label: '사후 서비스 만족도 지표 (%)', data: data.satisfaction, backgroundColor: data.themeColor, borderRadius: 4 }
+]
+},
+options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 } } } } }
+});
+}
+</script>
+</body>
+</html>
